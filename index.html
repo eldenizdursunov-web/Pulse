@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Pulse Online</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+html{background:#09090b;color:#f4f4f6;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.top{height:54px;padding:0 16px;background:#111116;border-bottom:1px solid #262632;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.logo{font-size:20px;font-weight:800;color:#fe2c55}
+.topbtn{background:#1c1c24;border:1px solid #2c2c38;color:#fff;padding:6px 10px;border-radius:10px;font-size:13px;font-weight:600}
+.main{flex:1;overflow-y:auto;padding:12px 12px 20px}
+.page{display:none}
+.page.on{display:block}
+.av{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#fe2c55,#6366f1);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;border:2px solid #fff;flex-shrink:0;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.av-sm{width:36px;height:36px;font-size:13px;border-width:1.5px}
+.card{background:#14141b;border:1px solid #262632;border-radius:16px;overflow:hidden;margin-bottom:14px}
+.ch{display:flex;align-items:center;justify-content:space-between;padding:10px 12px}
+.ch-left{display:flex;align-items:center;gap:10px}
+.uname{font-weight:700;font-size:14px}
+.time{font-size:11px;color:#8e8e9e}
+.media{width:100%;max-height:320px;object-fit:cover;display:block;background:#000}
+.acts{display:flex;gap:10px;padding:10px 12px 4px}
+.act{background:#1f1f29;color:#fff;border:none;border-radius:10px;padding:7px 12px;font-size:13px;font-weight:600}
+.act.liked{background:#fe2c55}
+.cap{padding:6px 12px 10px;font-size:14px;line-height:1.4}
+.cmts{border-top:1px solid #23232e;padding:8px 12px 12px}
+.cmt{background:#1d1d26;padding:6px 10px;border-radius:8px;font-size:13px;margin-bottom:6px}
+.cform{display:flex;gap:6px;margin-top:6px}
+input,textarea{background:#0b0b0f;border:1px solid #2b2b38;color:#fff;border-radius:10px;padding:10px 12px;font-size:13px;width:100%;outline:none}
+.btn{background:#fe2c55;color:#fff;border:none;border-radius:10px;padding:0 14px;font-weight:700;font-size:13px;flex-shrink:0}
+.btn-full{width:100%;padding:12px;font-size:15px;margin-top:8px}
+.upload{display:block;border:2px dashed #343446;border-radius:14px;padding:20px;text-align:center;color:#9a9aa8;background:#1a1a22;margin-bottom:10px}
+.chat-msgs{display:flex;flex-direction:column;gap:8px;max-height:58vh;overflow-y:auto;padding:10px 0}
+.b{max-width:80%;padding:9px 12px;border-radius:14px;font-size:13px;background:#1f1f29;align-self:flex-start}
+.b.me{align-self:flex-end;background:#fe2c55}
+.b img,.b video{max-width:100%;border-radius:8px;margin-top:6px;display:block}
+.pbox{background:#14141b;border:1px solid #262632;border-radius:16px;padding:18px;text-align:center;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.gitem{aspect-ratio:1/1;background:#1c1c24;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:11px;padding:4px;text-align:center}
+.gitem img,.gitem video{width:100%;height:100%;object-fit:cover}
+.nav{height:62px;background:#111116;border-top:1px solid #262632;display:flex;align-items:center;justify-content:space-around;flex-shrink:0}
+.nb{background:none;border:none;color:#8e8e9e;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;width:58px}
+.nb.on{color:#fff}
+.nb.plus{width:44px;height:32px;border-radius:10px;background:#fe2c55;color:#fff;justify-content:center;font-size:20px;font-weight:700}
+.hint{text-align:center;color:#8e8e9e;padding:24px 12px;font-size:14px}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="logo" id="title">Pulse</div>
+  <button class="topbtn" onclick="go('profile','Profil')">👤 <span id="topName">Ad qoy</span></button>
+</div>
+
+<div class="main">
+  <!-- 1. LENT -->
+  <div id="p-home" class="page on">
+    <div id="feed"></div>
+  </div>
+
+  <!-- 2. REELS (VİDEOLAR) -->
+  <div id="p-reels" class="page">
+    <div id="reels"></div>
+  </div>
+
+  <!-- 3. PAYLAŞ (+) -->
+  <div id="p-create" class="page">
+    <div class="card" style="padding:14px">
+      <h3 style="margin-bottom:10px">Yeni paylaşım</h3>
+      <label class="upload">
+        <input type="file" id="fileIn" accept="image/*,video/*" hidden onchange="pickFile(this)">
+        Şəkil və ya Video seç
+      </label>
+      <div id="prev" style="margin-bottom:10px"></div>
+      <textarea id="capIn" rows="3" placeholder="Başlıq və ya yazı əlavə et..."></textarea>
+      <button class="btn btn-full" onclick="addPost()">Onlayn Paylaş</button>
+    </div>
+  </div>
+
+  <!-- 4. MESAJLAR (ÜMUMİ CANLI ÇAT) -->
+  <div id="p-chat" class="page">
+    <div class="card" style="padding:12px">
+      <div class="uname" style="margin-bottom:6px">Canlı Söhbət Otağı</div>
+      <div class="chat-msgs" id="chatMsgs"></div>
+      <div class="cform">
+        <input id="msgIn" placeholder="Mesaj yaz...">
+        <button class="btn" onclick="sendMsg()">Göndər</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. PROFİL -->
+  <div id="p-profile" class="page">
+    <div class="pbox">
+      <label style="display:inline-block;margin-bottom:8px">
+        <input type="file" id="avIn" accept="image/*" hidden onchange="pickAvatar(this)">
+        <div class="av" id="profAv" style="width:72px;height:72px;font-size:24px;margin:0 auto">?</div>
+        <div class="time" style="margin-top:4px;color:#60a5fa">Profil şəkli qoy / dəyiş</div>
+      </label>
+      <input id="nameIn" placeholder="Adını və ya ləqəbini yaz..." style="margin:8px 0">
+      <button class="btn btn-full" onclick="saveProfile()">Adı və Profili Saxla</button>
+      <div id="profStatus" class="time" style="margin-top:8px;color:#4ade80"></div>
+    </div>
+    <div class="grid" id="pGrid"></div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nb on" id="n-home" onclick="go('home','Pulse')"><span>🏠</span>Lent</button>
+  <button class="nb" id="n-reels" onclick="go('reels','Videolar')"><span>🎬</span>Reels</button>
+  <button class="nb plus" id="n-create" onclick="go('create','Paylaş')">+</button>
+  <button class="nb" id="n-chat" onclick="go('chat','Mesajlar')"><span>💬</span>Mesaj</button>
+  <button class="nb" id="n-profile" onclick="go('profile','Profil')"><span>👤</span>Profil</button>
+</div>
+
+<script>
+// Bura öz Firebase Realtime Database linkini yaz (axırında / olmasın)
+var DB_URL = "https://pulse-b2-default-rtdb.firebaseio.com/";
+
+var me = JSON.parse(localStorage.getItem("pulse_me") || '{"name":"","avatar":""}');
+var posts = [];
+var msgs = [];
+var selMedia = null;
+
+function initUserUI(){
+  document.getElementById("nameIn").value = me.name || "";
+  document.getElementById("topName").textContent = me.name ? me.name : "Ad qoy";
+  renderAvEl(document.getElementById("profAv"), me.name, me.avatar);
+}
+
+function renderAvEl(el, name, av){
+  if(av){
+    el.innerHTML = '<img src="'+av+'">';
+  } else {
+    var init = (name || "?").trim().slice(0,2).toUpperCase() || "?";
+    el.textContent = init;
+  }
+}
+
+function pickAvatar(inp){
+  var f = inp.files[0];
+  if(!f) return;
+  var r = new FileReader();
+  r.onload = function(){
+    me.avatar = r.result;
+    localStorage.setItem("pulse_me", JSON.stringify(me));
+    initUserUI();
+  };
+  r.readAsDataURL(f);
+}
+
+function saveProfile(){
+  var n = document.getElementById("nameIn").value.trim();
+  if(!n) return;
+  me.name = n;
+  localStorage.setItem("pulse_me", JSON.stringify(me));
+  initUserUI();
+  document.getElementById("profStatus").textContent = "Yadda saxlanıldı: " + me.name;
+  setTimeout(function(){ document.getElementById("profStatus").textContent = ""; }, 2000);
+}
+
+function go(tab, title){
+  var pages = document.querySelectorAll(".page");
+  for(var i=0;i<pages.length;i++) pages[i].classList.remove("on");
+  var nbs = document.querySelectorAll(".nb");
+  for(var j=0;j<nbs.length;j++) nbs[j].classList.remove("on");
+  document.getElementById("p-"+tab).classList.add("on");
+  document.getElementById("n-"+tab).classList.add("on");
+  document.getElementById("title").textContent = title;
+  if(tab === "reels") drawReels();
+  if(tab === "profile") drawProfile();
+  if(tab === "chat") drawMsgs();
+}
+
+function dbGet(path, cb){
+  if(!DB_URL || DB_URL.indexOf("http") !== 0) return cb(null);
+  fetch(DB_URL + "/" + path + ".json")
+    .then(function(r){ return r.json(); })
+    .then(cb)
+    .catch(function(){ cb(null); });
+}
+
+function dbPut(path, data, cb){
+  if(!DB_URL || DB_URL.indexOf("http") !== 0) return cb && cb();
+  fetch(DB_URL + "/" + path + ".json", {
+    method: "PUT",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify(data)
+  }).then(function(){ if(cb) cb(); });
+}
+
+function syncAll(){
+  dbGet("posts", function(d){
+    posts = Array.isArray(d) ? d : (d ? Object.values(d) : []);
+    posts.sort(function(a,b){ return (b.id||0) - (a.id||0); });
+    drawFeed();
+    drawReels();
+    drawProfile();
+  });
+  dbGet("msgs", function(d){
+    msgs = Array.isArray(d) ? d : (d ? Object.values(d) : []);
+    drawMsgs();
+  });
+}
+
+function pickFile(inp){
+  var f = inp.files[0];
+  if(!f) return;
+  var r = new FileReader();
+  r.onload = function(){
+    var vid = f.type.indexOf("video") === 0;
+    selMedia = { url: r.result, vid: vid };
+    document.getElementById("prev").innerHTML = vid
+      ? '<video class="media" src="'+r.result+'" controls></video>'
+      : '<img class="media" src="'+r.result+'">';
+  };
+  r.readAsDataURL(f);
+}
+
+function addPost(){
+  if(!me.name){
+    go("profile","Profil");
+    document.getElementById("profStatus").textContent = "Əvvəl adını yaz və saxla!";
+    return;
+  }
+  var cap = document.getElementById("capIn").value.trim();
+  if(!cap && !selMedia) return;
+  var id = Date.now();
+  var item = {
+    id: id,
+    user: me.name,
+    avatar: me.avatar || "",
+    time: new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}),
+    text: cap,
+    media: selMedia ? selMedia.url : "",
+    vid: selMedia ? selMedia.vid : false,
+    likes: 0,
+    cmts: []
+  };
+  posts.unshift(item);
+  dbPut("posts/" + id, item, syncAll);
+  document.getElementById("capIn").value = "";
+  document.getElementById("prev").innerHTML = "";
+  document.getElementById("fileIn").value = "";
+  selMedia = null;
+  go("home","Pulse");
+}
+
+function mediaHtml(p){
+  if(p.media && p.vid) return '<video class="media" src="'+p.media+'" controls playsinline></video>';
+  if(p.media) return '<img class="media" src="'+p.media+'">';
+  return "";
+}
+
+function drawFeed(){
+  if(!DB_URL || DB_URL.indexOf("http") !== 0){
+    document.getElementById("feed").innerHTML = '<div class="hint">Onlayn baza qoşulmayıb. Kodda DB_URL yerinə Firebase linkini yaz.</div>';
+    return;
+  }
+  if(posts.length === 0){
+    document.getElementById("feed").innerHTML = '<div class="hint">Hələ paylaşım yoxdur. + düyməsi ilə ilk paylaşımı et!</div>';
+    return;
+  }
+  var h = "";
+  for(var i=0;i<posts.length;i++){
+    var p = posts[i];
+    var cmts = Array.isArray(p.cmts) ? p.cmts : (p.cmts ? Object.values(p.cmts) : []);
+    var ch = "";
+    for(var k=0;k<cmts.length;k++){
+      ch += '<div class="cmt"><b>'+esc(cmts[k].u)+':</b> '+esc(cmts[k].t)+'</div>';
+    }
+    var avInner = p.avatar ? '<img src="'+p.avatar+'">' : esc((p.user||"?").slice(0,2).toUpperCase());
+    h += '<div class="card">'
+      + '<div class="ch"><div class="ch-left"><div class="av av-sm">'+avInner+'</div><div><div class="uname">'+esc(p.user)+'</div><div class="time">'+(p.time||"")+'</div></div></div></div>'
+      + mediaHtml(p)
+      + '<div class="acts">'
+      + '<button class="act" onclick="likePost('+p.id+')">♥ '+(p.likes||0)+'</button>'
+      + '<button class="act" onclick="focusC('+p.id+')">💬 '+cmts.length+'</button>'
+      + '</div>'
+      + (p.text ? '<div class="cap"><b>'+esc(p.user)+':</b> '+esc(p.text)+'</div>' : '')
+      + '<div class="cmts">'+ch
+      + '<div class="cform"><input id="ci-'+p.id+'" placeholder="Şərh yaz..."><button class="btn" onclick="addC('+p.id+')">Yaz</button></div>'
+      + '</div></div>';
+  }
+  document.getElementById("feed").innerHTML = h;
+}
+
+function likePost(id){
+  for(var i=0;i<posts.length;i++){
+    if(posts[i].id === id){
+      posts[i].likes = (posts[i].likes || 0) + 1;
+      dbPut("posts/" + id, posts[i], syncAll);
+    }
+  }
+}
+
+function focusC(id){
+  var el = document.getElementById("ci-"+id);
+  if(el) el.focus();
+}
+
+function addC(id){
+  if(!me.name){ go("profile","Profil"); return; }
+  var el = document.getElementById("ci-"+id);
+  if(!el || !el.value.trim()) return;
+  for(var i=0;i<posts.length;i++){
+    if(posts[i].id === id){
+      var list = Array.isArray(posts[i].cmts) ? posts[i].cmts : [];
+      list.push({ u: me.name, t: el.value.trim() });
+      posts[i].cmts = list;
+      dbPut("posts/" + id, posts[i], syncAll);
+    }
+  }
+  el.value = "";
+}
+
+function drawReels(){
+  var vids = posts.filter(function(x){ return x.media && x.vid; });
+  if(vids.length === 0){
+    document.getElementById("reels").innerHTML = '<div class="hint">Hələ video paylaşımı yoxdur.</div>';
+    return;
+  }
+  var h = "";
+  for(var i=0;i<vids.length;i++){
+    var p = vids[i];
+    h += '<div class="card" style="padding:12px"><div class="uname" style="margin-bottom:8px">@'+esc(p.user)+'</div>'
+      + '<video class="media" src="'+p.media+'" controls playsinline></video>'
+      + (p.text ? '<div class="cap">'+esc(p.text)+'</div>' : '')
+      + '<div class="acts"><button class="act" onclick="likePost('+p.id+')">♥ '+(p.likes||0)+'</button></div></div>';
+  }
+  document.getElementById("reels").innerHTML = h;
+}
+
+function drawMsgs(){
+  var box = document.getElementById("chatMsgs");
+  if(msgs.length === 0){
+    box.innerHTML = '<div class="hint">Hələ mesaj yoxdur. İlk mesajı yaz!</div>';
+    return;
+  }
+  var h = "";
+  for(var i=0;i<msgs.length;i++){
+    var m = msgs[i];
+    var mine = me.name && m.u === me.name;
+    h += '<div class="b '+(mine?"me":"")+'"><div class="time" style="color:inherit;opacity:.8">'+esc(m.u)+'</div><div>'+esc(m.t)+'</div></div>';
+  }
+  box.innerHTML = h;
+  box.scrollTop = box.scrollHeight;
+}
+
+function sendMsg(){
+  if(!me.name){ go("profile","Profil"); return; }
+  var el = document.getElementById("msgIn");
+  var txt = el.value.trim();
+  if(!txt) return;
+  var id = Date.now();
+  var m = { u: me.name, t: txt, ts: id };
+  msgs.push(m);
+  dbPut("msgs/" + id, m, syncAll);
+  el.value = "";
+}
+
+function drawProfile(){
+  var my = posts.filter(function(x){ return me.name && x.user === me.name; });
+  if(my.length === 0){
+    document.getElementById("pGrid").innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#8e8e9e;padding:20px">Sənin paylaşımların burada görünəcək</div>';
+    return;
+  }
+  var h = "";
+  for(var i=0;i<my.length;i++){
+    h += '<div class="gitem">'+(my[i].media ? (my[i].vid ? '<video src="'+my[i].media+'" muted></video>' : '<img src="'+my[i].media+'">') : esc(my[i].text))+'</div>';
+  }
+  document.getElementById("pGrid").innerHTML = h;
+}
+
+function esc(s){
+  return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+initUserUI();
+syncAll();
+setInterval(syncAll, 4000);
+</script>
+</body>
+</html>
